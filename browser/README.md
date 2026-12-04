@@ -153,9 +153,8 @@ Regels die al op een andere manier verwerkt zijn (ingehouden meerwaardebelasting
 fractie, dubbele regels bij corporate actions, geannuleerde boekingen) krijgen de status *verwerkt* met een verwijzing.
 Een nieuwe import van dezelfde export voegt ze niet dubbel toe (import-id).
 
-Op het tabblad Transacties kies je *Transacties*, *Geldbewegingen* of *Alles*, en filter je per soort. Het rapport toont
-per eigenaar en jaar een informatieve kaart met een geldoverzicht: gestort, opgenomen, netto inbreng, dividend (netto, min
-terugboekingen), kapitaalverminderingen en ingehouden meerwaardebelasting. Enkel bedragen in EUR tellen mee in het overzicht. Het PDF-rapport bevat geen geldbewegingen.
+Op het tabblad Transacties kies je *Transacties*, *Geldbewegingen* of *Alles*, en filter je per soort. De app toont geen
+geldoverzicht per jaar meer (`GELD.summary` blijft beschikbaar in `geld.js`). Het PDF-rapport bevat geen geldbewegingen.
 
 ## Rapport als PDF
 

@@ -3313,7 +3313,7 @@ function renderReport() {
           Zie de verkopen met een uitroepteken. Bij opt-in houdt de broker in op de waarde van 31/12/2025;
           de historische prijs roep je zelf in via je aangifte.</div>` : ""}
       </article>`;
-    }).join("") + cashCards();
+    }).join("");
   }
 
   // open verkopen blijven open na een wijziging (bv. de waarde op 31/12/2025 bewaren)
@@ -3350,25 +3350,6 @@ function renderReport() {
 
 /** Waarde 31/12/2025 van het verkochte effect rechtstreeks bij de verkoop aanpassen
  *  (enkel als de verkoop loten van vóór 2026 bevat; dezelfde waarde als op het tabblad Activa). */
-/** Geldoverzicht per eigenaar en jaar (enkel ter info), naast de jaarkaarten van het rapport. */
-function cashCards() {
-  const owners = [...new Set(state.cash.map(c => c.owner))].sort();
-  return owners.flatMap(owner => GELD.summary(state.cash, state.transactions, state.withheld, { owner }).rows.slice().reverse().map(y => {
-    const f = v => eur(v.toFixed(2));
-    return `<article class="card"><h4><span>Geldoverzicht ${esc(y.year)}</span><span class="muted small">${esc(owner)} · info</span></h4>
-      <dl class="kv">
-        <dt>Gestort</dt><dd class="pos">${f(y.deposits)}</dd>
-        <dt>Opgenomen</dt><dd class="neg">${f(y.withdrawals)}</dd>
-        <dt class="strong">Netto inbreng</dt><dd class="strong">${f(y.net)}</dd>
-        <div class="sep"></div>
-        <dt>Dividend (netto)</dt><dd>${f(y.dividends)}</dd>
-        ${y.capital_reductions.isZero() ? "" : `<dt>Kapitaalverminderingen</dt><dd>${f(y.capital_reductions)}</dd>`}
-        ${y.withheld.isZero() ? "" : `<dt>Ingehouden meerwaardebelasting</dt><dd>${f(y.withheld)}</dd>`}
-      </dl>
-      <p class="hint">Telt niet mee voor de belasting. <a href="#transacties" data-show-cash>Toon de geldbewegingen</a></p></article>`;
-  })).join("");
-}
-document.addEventListener("click", e => { if (e.target.closest("[data-show-cash]")) txShow = "cash"; });
 
 function saleRefEditor(s) {
   if (!s.lines.some(l => l.acquired && l.acquired < "2026-01-01")) return "";
