@@ -1024,8 +1024,6 @@ textarea { width: 100%; min-height: 90px; font-family: ui-monospace, monospace; 
 (function (root) {
   "use strict";
   const node = typeof module !== "undefined" && module.exports;
-  const M = node ? require("./engine.js") : root.MWB;
-  const { D, ZERO } = M;
 
   // soort -> [label in de lijst, groep in het importvenster]
   const KINDS = {
@@ -1078,57 +1076,7 @@ textarea { width: 100%; min-height: 90px; font-family: ui-monospace, monospace; 
       .sort((a, b) => order.indexOf(a.kind) - order.indexOf(b.kind));
   }
 
-  const toEur = t => {
-    const amt = D(t.amount || 0);
-    if (!t.currency || t.currency === "EUR") return amt;
-    if (t.eur_per_ccy != null && t.eur_per_ccy !== "") return amt.mul(t.eur_per_ccy);
-    return amt.div(t.fx_per_eur || 1);
-  };
-
-  /**
-   * Geldoverzicht per jaar (bedragen in EUR, Dec). Enkel geldbewegingen in EUR tellen mee; andere munten worden geteld in `foreign`.
-   * Dividend = netto dividenden (transacties) + teruggeboekte dividenden (geldbewegingen).
-   * Ingehouden = door de broker ingehouden meerwaardebelasting (zoals bij Instellingen).
-   */
-  function summary(cash, transactions, withheld, { owner = "", year = "" } = {}) {
-    const keep = (o, y) => (!owner || o === owner) && (!year || String(y) === String(year));
-    const years = new Map(), foreign = { count: 0 };
-    const row = y => {
-      if (!years.has(y)) years.set(y, { year: y, deposits: ZERO, withdrawals: ZERO, dividends: ZERO, capital_reductions: ZERO, withheld: ZERO });
-      return years.get(y);
-    };
-    for (const c of cash || []) {
-      const y = c.date.slice(0, 4);
-      if (!keep(c.owner, y) || c.amount == null || c.amount === "") continue;
-      if (c.currency && c.currency !== "EUR") { if (["STORTING", "OPNAME", "KAPVERM", "DIV_TERUG"].includes(c.kind)) foreign.count++; continue; }
-      const amt = D(c.amount);
-      if (c.kind === "STORTING") row(y).deposits = row(y).deposits.add(amt);
-      else if (c.kind === "OPNAME") row(y).withdrawals = row(y).withdrawals.add(amt);
-      else if (c.kind === "KAPVERM") row(y).capital_reductions = row(y).capital_reductions.add(amt);
-      else if (c.kind === "DIV_TERUG") row(y).dividends = row(y).dividends.add(amt);
-    }
-    // enkel jaren met geldbewegingen; dividenden en inhoudingen vullen die aan
-    const cashYears = new Set(years.keys());
-    for (const t of transactions || []) {
-      const y = t.trade_date.slice(0, 4);
-      if (t.type !== "DIVIDEND" || !keep(t.owner, y) || !cashYears.has(y)) continue;
-      row(y).dividends = row(y).dividends.add(toEur(t));
-    }
-    for (const w of withheld || []) {
-      const y = String(w.year);
-      if (!keep(w.owner, y) || !cashYears.has(y)) continue;
-      row(y).withheld = row(y).withheld.sub(D(w.amount || 0));
-    }
-    const rows = [...years.values()].sort((a, b) => a.year.localeCompare(b.year))
-      .map(r => ({ ...r, net: r.deposits.add(r.withdrawals) }));
-    const total = rows.reduce((t, r) => {
-      for (const k of ["deposits", "withdrawals", "net", "dividends", "capital_reductions", "withheld"]) t[k] = t[k].add(r[k]);
-      return t;
-    }, { year: "Totaal", deposits: ZERO, withdrawals: ZERO, net: ZERO, dividends: ZERO, capital_reductions: ZERO, withheld: ZERO });
-    return { rows, total, foreign: foreign.count };
-  }
-
-  const api = { KINDS, label, group, idMaker, fresh, groups, summary };
+  const api = { KINDS, label, group, idMaker, fresh, groups };
   if (node) module.exports = api; else root.GELD = api;
 })(typeof window !== "undefined" ? window : globalThis);
 </script>
