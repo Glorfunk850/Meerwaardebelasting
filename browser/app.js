@@ -714,7 +714,7 @@ function renderReport() {
           Zie de verkopen met een uitroepteken. Bij opt-in houdt de broker in op de waarde van 31/12/2025;
           de historische prijs roep je zelf in via je aangifte.</div>` : ""}
       </article>`;
-    }).join("") + cashCards();
+    }).join("");
   }
 
   // open verkopen blijven open na een wijziging (bv. de waarde op 31/12/2025 bewaren)
@@ -751,25 +751,6 @@ function renderReport() {
 
 /** Waarde 31/12/2025 van het verkochte effect rechtstreeks bij de verkoop aanpassen
  *  (enkel als de verkoop loten van vóór 2026 bevat; dezelfde waarde als op het tabblad Activa). */
-/** Geldoverzicht per eigenaar en jaar (enkel ter info), naast de jaarkaarten van het rapport. */
-function cashCards() {
-  const owners = [...new Set(state.cash.map(c => c.owner))].sort();
-  return owners.flatMap(owner => GELD.summary(state.cash, state.transactions, state.withheld, { owner }).rows.slice().reverse().map(y => {
-    const f = v => eur(v.toFixed(2));
-    return `<article class="card"><h4><span>Geldoverzicht ${esc(y.year)}</span><span class="muted small">${esc(owner)} · info</span></h4>
-      <dl class="kv">
-        <dt>Gestort</dt><dd class="pos">${f(y.deposits)}</dd>
-        <dt>Opgenomen</dt><dd class="neg">${f(y.withdrawals)}</dd>
-        <dt class="strong">Netto inbreng</dt><dd class="strong">${f(y.net)}</dd>
-        <div class="sep"></div>
-        <dt>Dividend (netto)</dt><dd>${f(y.dividends)}</dd>
-        ${y.capital_reductions.isZero() ? "" : `<dt>Kapitaalverminderingen</dt><dd>${f(y.capital_reductions)}</dd>`}
-        ${y.withheld.isZero() ? "" : `<dt>Ingehouden meerwaardebelasting</dt><dd>${f(y.withheld)}</dd>`}
-      </dl>
-      <p class="hint">Telt niet mee voor de belasting. <a href="#transacties" data-show-cash>Toon de geldbewegingen</a></p></article>`;
-  })).join("");
-}
-document.addEventListener("click", e => { if (e.target.closest("[data-show-cash]")) txShow = "cash"; });
 
 function saleRefEditor(s) {
   if (!s.lines.some(l => l.acquired && l.acquired < "2026-01-01")) return "";
@@ -1091,7 +1072,6 @@ function renderTransactions() {
   const counts = { tx: all.length, cash: cash.length, all: all.length + cash.length };
   $$("#f-show button").forEach(b => { b.classList.toggle("on", b.dataset.show === txShow); $(".n", b).textContent = counts[b.dataset.show]; });
   $("#f-show").closest("label").hidden = !cash.length;
-  renderCashSummary(showCash && cash.length ? { owner: fo, year: fy } : null);
   $("#tx-table tbody").innerHTML = rows.map(({ t, c }) => t ? txRow(t) : cashRow(c)).join("");
 }
 function txRow(t) {
@@ -1124,19 +1104,6 @@ function cashRow(c) {
     <td class="num"></td><td class="num ${v && v.lt(0) ? "neg" : ""}">${v ? num(v.toString()) : "–"}</td>
     <td>${esc(c.currency || "EUR")}</td><td>${esc(c.owner)}</td><td>${esc(c.broker)}</td>
     <td class="actions-cell"><button class="btn small danger" data-delcash="${c.id}" aria-label="Verwijder">✕</button></td></tr>`;
-}
-function renderCashSummary(filter) {
-  const box = $("#cash-summary");
-  const s = filter && GELD.summary(state.cash, state.transactions, state.withheld, filter);
-  box.hidden = !s || !s.rows.length;
-  if (box.hidden) return;
-  const cell = (v, cls = "") => `<td class="num ${cls}">${eur(v.toFixed(2))}</td>`;
-  const line = r => `<tr><td>${esc(r.year)}</td>${cell(r.deposits, "pos")}${cell(r.withdrawals, "neg")}<td class="num"><strong>${eur(r.net.toFixed(2))}</strong></td>
-    ${cell(r.dividends)}${cell(r.capital_reductions)}${cell(r.withheld)}</tr>`;
-  $("tbody", box).innerHTML = s.rows.map(line).join("");
-  $("tfoot", box).innerHTML = s.rows.length > 1 ? line(s.total) : "";
-  $("#cash-summary-hint").textContent = "Netto inbreng = gestort − opgenomen, volgens de geïmporteerde exports. Dividend = netto ontvangen dividenden min terugboekingen. " +
-    "Telt niet mee voor de belasting." + (s.foreign ? ` ${s.foreign} ${s.foreign === 1 ? "geldbeweging" : "geldbewegingen"} in een andere munt dan EUR ${s.foreign === 1 ? "is" : "zijn"} niet meegeteld.` : "");
 }
 function fillFilter(sel, values) {
   const el = $(sel), cur = el.value;

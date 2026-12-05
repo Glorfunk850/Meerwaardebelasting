@@ -15,7 +15,7 @@ De versie die op je claude.ai-link draait. Alles werkt in de browser; er is geen
 | `bolero.js` | Importer voor de Bolero-export "Cashbewegingen" (Excel of CSV) |
 | `saxo.js` | Importer voor de Saxo-export "Transacties" (standaard, Excel) en de oudere export "Trades" (Excel of CSV) |
 | `xlsx.js` | Minimale Excel-lezer zonder externe bibliotheek |
-| `geld.js` | Geldbewegingen (stortingen, opnames, kapitaalverminderingen, ...): soorten, dubbels, geldoverzicht per jaar |
+| `geld.js` | Geldbewegingen (stortingen, opnames, kapitaalverminderingen, ...): soorten, dubbels |
 | `simulatie.js` | Simulatie: impact van een fictieve verkoop (rekent met en zonder via de rekenkern, vergelijkt per jaar; bewaart niets) |
 | `sync.js` | Synchroniseren tussen toestellen in de app op GitHub Pages: koppelcode, versleuteling (AES-256-GCM), drie-weg samenvoegen |
 | `qrcode.js` | QR-codegenerator (Kazuhiko Arase, MIT-licentie), enkel geladen om de koppelcode als QR-code te tonen |
@@ -33,7 +33,7 @@ node --test engine.test.js       # rekenkern
 node --test bolero.test.js       # Bolero-importer (synthetisch bestand)
 node --test saxo.test.js         # Saxo-importer (synthetisch bestand)
 node --test pdf.test.js          # PDF-generator
-node --test geld.test.js         # geldbewegingen en geldoverzicht
+node --test geld.test.js         # geldbewegingen
 node --test simulatie.test.js    # simulatie van een verkoop
 node --test sync.test.js         # synchroniseren: code, versleuteling, samenvoegen
 
@@ -153,10 +153,8 @@ Regels die al op een andere manier verwerkt zijn (ingehouden meerwaardebelasting
 fractie, dubbele regels bij corporate actions, geannuleerde boekingen) krijgen de status *verwerkt* met een verwijzing.
 Een nieuwe import van dezelfde export voegt ze niet dubbel toe (import-id).
 
-Op het tabblad Transacties kies je *Transacties*, *Geldbewegingen* of *Alles*, en filter je per soort. Bij geldbewegingen
-staat een geldoverzicht per jaar: gestort, opgenomen, netto inbreng, dividend (netto, min terugboekingen),
-kapitaalverminderingen en ingehouden meerwaardebelasting. Het rapport toont hetzelfde per eigenaar en jaar als
-informatieve kaart. Enkel bedragen in EUR tellen mee in het overzicht. Het PDF-rapport bevat geen geldbewegingen.
+Op het tabblad Transacties kies je *Transacties*, *Geldbewegingen* of *Alles*, en filter je per soort. Het PDF-rapport
+bevat geen geldbewegingen.
 
 ## Rapport als PDF
 

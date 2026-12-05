@@ -34,33 +34,3 @@ test("groepen voor het importvenster: nieuw en al verwerkt apart", () => {
   assert.deepEqual(g.map(x => [x.kind, x.count, x.status, x.remark]),
     [["STORTING", 2, "info", ""], ["OPNAME", 1, "info", ""], ["MWB", 1, "verwerkt", "al bij 'Ingehouden door broker'"]]);
 });
-
-test("geldoverzicht per jaar", () => {
-  const cash = [
-    c("STORTING", "2025-02-03", "5000"), c("OPNAME", "2025-12-15", "-1000"),
-    c("STORTING", "2026-01-12", "6000"), c("OPNAME", "2026-09-30", "-1500.5"),
-    c("KAPVERM", "2026-05-27", "48"), c("DIV_TERUG", "2026-05-02", "-12.40"),
-    c("BOD", "2026-07-29", "1200", { status: "verwerkt" }), // telt niet mee in het overzicht
-    c("STORTING", "2026-03-01", "999", { owner: "partner" }),
-    c("STORTING", "2026-04-01", "700", { currency: "USD" }), // andere munt: apart geteld
-  ];
-  const txs = [
-    { type: "DIVIDEND", trade_date: "2026-04-30", amount: "61", currency: "EUR", owner: "ik" },
-    { type: "DIVIDEND", trade_date: "2026-06-10", amount: "110", currency: "USD", fx_per_eur: "1.1", owner: "ik" },
-    { type: "DIVIDEND", trade_date: "2024-06-10", amount: "5", currency: "EUR", owner: "ik" }, // jaar zonder geldbewegingen
-    { type: "BUY", trade_date: "2026-01-14", amount: "0", owner: "ik" },
-  ];
-  const withheld = [{ owner: "ik", year: 2026, amount: "32.10" }, { owner: "partner", year: 2026, amount: "5" }];
-  const s = G.summary(cash, txs, withheld, { owner: "ik" });
-  const str = r => [r.year, r.deposits, r.withdrawals, r.net, r.dividends, r.capital_reductions, r.withheld].map(String);
-  assert.deepEqual(s.rows.map(str), [
-    ["2025", "5000", "-1000", "4000", "0", "0", "0"],
-    ["2026", "6000", "-1500.5", "4499.5", "148.6", "48", "-32.1"],
-  ]);
-  assert.deepEqual(str(s.total), ["Totaal", "11000", "-2500.5", "8499.5", "148.6", "48", "-32.1"]);
-  assert.equal(s.foreign, 1);
-  // filter op jaar; alle eigenaars
-  assert.deepEqual(G.summary(cash, txs, withheld, { year: "2026" }).rows.map(str),
-    [["2026", "6999", "-1500.5", "5498.5", "148.6", "48", "-37.1"]]);
-  assert.deepEqual(G.summary([], txs, withheld).rows, []);
-});
